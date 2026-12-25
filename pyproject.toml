@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spin-console"
+version = "0.0.1"
+authors = [
+  { name="Bence", email="bence@goblyos.dev"},
+]
+description = "Sequence generator and lock-in amplifier built on the Red Pitaya platform. Aims to support pulsed ODMR and ESR measurements."
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 1 - Planning",
+	"Framework :: FastAPI",
+	"Operating System :: POSIX :: Linux",
+	"Programming Language :: Python :: 3 :: Only",
+	"Programming Language :: Python :: 3.12",
+	"Programming Language :: C",
+	"Topic :: Scientific/Engineering :: Instrument Drivers",
+    "Topic :: Scientific/Engineering :: Physics",
+	"Topic :: Scientific/Engineering :: Quantum Computing",
+	"Topic :: System :: Hardware :: Hardware Drivers",
+]
+
+license = "MIT"
+license-files =["LICENSE"]
+dependencies = ["fastapi", "uvicorn"]
+
+[project.scripts]
+spin-console = "spin_console.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/bmespintro/spin-driver"
+Issues = "https://github.com/bmespintro/spin-driver/issues"
+
+[too.uv]
+# Also rebuild when the C code changes
+cache-keys = [{ file = "pyproject.toml" }, { file = "setup.py" }, { file = "src/**/*.c" }]
