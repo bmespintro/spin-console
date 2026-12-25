@@ -56,7 +56,7 @@ def write_memory(
 def read_word(request: Request, offset: PathOffset):
     """Read one 32-bit word at a byte offset."""
     try:
-        word = request.app.state.fpga.download(offset, 1)[0]
+        word = request.app.state.fpga._read(offset)
     except ValueError as err:  # outside the mapped window
         raise HTTPException(422, str(err)) from err
     return {"offset": f"{offset:#x}", "value": f"{word:#010x}"}
@@ -70,7 +70,7 @@ def write_word(
 ):
     """Write one 32-bit word at a byte offset."""
     try:
-        request.app.state.fpga.upload(offset, [value])
+        request.app.state.fpga._write(offset, value)
     except ValueError as err:
         raise HTTPException(422, str(err)) from err
     return {"offset": f"{offset:#x}", "value": f"{value:#010x}"}

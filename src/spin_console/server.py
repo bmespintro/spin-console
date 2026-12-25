@@ -1,6 +1,8 @@
 from fastapi import FastAPI, Request
+from importlib.metadata import version
 
-app = FastAPI(title="spin-console")
+
+app = FastAPI(title="spin-console", version=version("spin-console"))
 
 
 @app.get("/api/dna")

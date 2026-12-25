@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=80", "setuptools-scm>=8"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -38,7 +38,7 @@ Issues = "https://github.com/bmespintro/spin-driver/issues"
 [tool.setuptools_scm]
 
 [tool.uv]
-# Also rebuild when the C code changes
+# Also rebuild on commits and when the C code changes
 cache-keys = [
 	{ file = "pyproject.toml" },
 	{ file = "setup.py" },
