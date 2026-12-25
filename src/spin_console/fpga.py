@@ -55,10 +55,51 @@ class FPGA:
         self._regs = memoryview(self._mem).cast("I")
 
     def _read(self, reg):
+        """Read a value from the register at the given byte offset."""
         return self._regs[reg // 4]
 
     def _write(self, reg, value):
+        """Write a value to the register at the given byte offset."""
         self._regs[reg // 4] = value
+
+    def _read_arr(self, offset, n):
+        """
+        Read a number of words starting from the given offset.
+
+        Parameters
+        ----------
+        offset: int
+            Starting register offset in bytes.
+        n: int
+            Number of words to read
+
+        Returns
+        -------
+        words: array[uint32]
+            Results of the read, as an array of words.
+
+        """
+
+        fpga = (ctypes.c_uint32 * n).from_buffer(self._regs, offset)
+        words = array("I", bytes(4 * n))
+        lib.copy_words(words.buffer_info()[0], ctypes.addressof(fpga), n)
+        return words
+
+    def _write_arr(self, offset, words):
+        """
+        Write an array of words starting from the given offset.
+
+        Parameters
+        ----------
+        offset: int
+            Starting register offset in bytes.
+        words: array-like
+            List of uint32 words to write. Should be array[uint32], but will convert lists too.
+        """
+
+        words = array("I", words)
+        fpga = (ctypes.c_uint32 * len(words)).from_buffer(self._regs, offset)
+        lib.copy_words(ctypes.addressof(fpga), words.buffer_info()[0], len(words))
 
     def get_dna(self):
         """

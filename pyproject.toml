@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spin-console"
-version = "0.0.1"
+dynamic = ["version"]
 authors = [
   { name="Bence", email="bence@goblyos.dev"},
 ]
@@ -35,6 +35,13 @@ spin-console = "spin_console.__main__:main"
 Homepage = "https://github.com/bmespintro/spin-driver"
 Issues = "https://github.com/bmespintro/spin-driver/issues"
 
-[too.uv]
+[tool.setuptools_scm]
+
+[tool.uv]
 # Also rebuild when the C code changes
-cache-keys = [{ file = "pyproject.toml" }, { file = "setup.py" }, { file = "src/**/*.c" }]
+cache-keys = [
+	{ file = "pyproject.toml" },
+	{ file = "setup.py" },
+	{ file = "src/**/*.c" },
+	{ git = { commit = true, tags = true } }
+]

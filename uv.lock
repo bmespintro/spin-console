@@ -216,7 +216,6 @@ wheels = [
 
 [[package]]
 name = "spin-console"
-version = "0.0.1"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
