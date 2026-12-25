@@ -40,11 +40,8 @@ class FPGA:
         with os.fdopen(os.open(path, os.O_RDWR | os.O_SYNC), "r+b", buffering=0) as f:
             self._mem = mmap(f.fileno(), SIZE, offset=BASE)
 
-        print(f"Type of mem: {type(self._mem)}")
-
         # Map _mem to uint32 words.
         self._regs = memoryview(self._mem).cast("I")
-        print(f"Type of regs: {type(self._regs)}")
 
     def get_dna(self):
         """
