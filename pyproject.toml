@@ -1,5 +1,8 @@
 [build-system]
-requires = ["setuptools>=80", "setuptools-scm>=8"]
+requires = [
+	"setuptools>=80",
+	"setuptools-scm>=8"
+]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -26,7 +29,11 @@ classifiers = [
 
 license = "MIT"
 license-files =["LICENSE"]
-dependencies = ["fastapi", "uvicorn"]
+dependencies = [
+	"fastapi",
+	"uvicorn",
+	"pydantic>=2.9"
+]
 
 [project.scripts]
 spin-console = "spin_console.__main__:main"

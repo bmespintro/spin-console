@@ -219,12 +219,14 @@ name = "spin-console"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
+    { name = "pydantic" },
     { name = "uvicorn" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "fastapi" },
+    { name = "pydantic", specifier = ">=2.9" },
     { name = "uvicorn" },
 ]
 
