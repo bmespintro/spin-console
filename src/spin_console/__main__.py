@@ -54,7 +54,7 @@ def main():
     )
     args = parser.parse_args()
 
-    app.state.fpga = FPGA(args.mem) if args.mem else FPGA()
+    app.state.fpga = FPGA(args.mem) if args.mem is not None else FPGA()
 
     # Enable the debug router if requested
     if args.debug:
