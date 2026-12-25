@@ -39,8 +39,8 @@ dependencies = [
 spin-console = "spin_console.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/bmespintro/spin-driver"
-Issues = "https://github.com/bmespintro/spin-driver/issues"
+Homepage = "https://github.com/bmespintro/spin-console"
+Issues = "https://github.com/bmespintro/spin-console/issues"
 
 [tool.setuptools_scm]
 
