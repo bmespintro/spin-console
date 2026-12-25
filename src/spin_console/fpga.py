@@ -58,9 +58,11 @@ class FPGA:
         """Read a value from the register at the given byte offset."""
         return self._regs[reg // 4]
 
-    def _write(self, reg, value):
+    def _write(self, reg, value, readback=False):
         """Write a value to the register at the given byte offset."""
         self._regs[reg // 4] = value
+        # Return readback or input value
+        return self._read(reg) if readback else value
 
     def _read_arr(self, offset, n):
         """
@@ -85,7 +87,7 @@ class FPGA:
         lib.copy_words(words.buffer_info()[0], ctypes.addressof(fpga), n)
         return words
 
-    def _write_arr(self, offset, words):
+    def _write_arr(self, offset, words, readback=False):
         """
         Write an array of words starting from the given offset.
 
@@ -95,11 +97,20 @@ class FPGA:
             Starting register offset in bytes.
         words: array-like
             List of uint32 words to write. Should be array[uint32], but will convert lists too.
+        readback: bool, default: False
+            Wheter to read back values after writing them.
+
+        Returns
+        -------
+        words: array[uint32]
+            Results of the readback if enabled, an echo of `words` otherwise.
         """
 
         words = array("I", words)
         fpga = (ctypes.c_uint32 * len(words)).from_buffer(self._regs, offset)
         lib.copy_words(ctypes.addressof(fpga), words.buffer_info()[0], len(words))
+        # Return readback or input value
+        return self._read_arr(offset, len(words)) if readback else words
 
     def get_dna(self):
         """
