@@ -47,24 +47,19 @@ def read_board(path: Path = EEPROM) -> str:
     raise RuntimeError(f"no board model in {path}")
 
 
-def find_bitstream(dir: Path = BITSTREAM_DIR) -> Path:
+def find_bitstream() -> str:
     """
     Return the path of the bitstream for the board we are running on.
 
-    Parameters
-    ----------
-    dir: Path, default: "/opt/spin-console/bitstreams"
-      Directory in which the bitsreams are located.
-
     Returns
     -------
-    location: Path
-        The path at which the appropriate bistream may be found.
+    fname: str
+        Filename of the appropriate bistream.
     """
     board = read_board()
     if board not in BITSTREAMS:
         raise RuntimeError(f"no bitstream for this board: {board}")
-    return dir / BITSTREAMS[board]
+    return BITSTREAMS[board]
 
 
 def fpga_state(statefile: Path = STATE) -> str:
@@ -82,3 +77,23 @@ def fpga_state(statefile: Path = STATE) -> str:
         The current state of the FPGA.
     """
     return statefile.read_text().strip()
+
+
+def download_bitstreams(url: str, fname=None, mode: int = 1):
+    # TODO: implement
+
+    # mode: 0: do nothing, 1: download if missing, 2: update, 3: force download
+    # Idea: maybe make this an ENUM? also, the NOOP might be better handled elsewhere
+
+    # Check if the bitstreams exist already (skip if force or update)
+    # Idea: check all or just selected?
+
+    # Check GitHub realeases
+    # Check is an update is needed
+
+    # Retrieve files (all if fname is None, only the selected one otherwise)
+    # check hashes
+
+    # Install files into BITSREAM_DIR
+
+    return None
