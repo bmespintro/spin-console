@@ -1,6 +1,6 @@
-from fastapi import FastAPI, Request
 from importlib.metadata import version
 
+from fastapi import FastAPI, Request
 
 app = FastAPI(title="spin-console", version=version("spin-console"))
 

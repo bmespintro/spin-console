@@ -1,10 +1,11 @@
 import argparse
-import uvicorn
 from importlib.metadata import version
 
+import uvicorn
+
+from spin_console import debug
 from spin_console.fpga import FPGA
 from spin_console.server import app
-from spin_console import debug
 
 
 def main():

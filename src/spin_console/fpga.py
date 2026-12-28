@@ -4,15 +4,21 @@
 This module contains a class for interfacing with the gateware running on the Zynq FPGA.
 """
 
-import os
 import ctypes
-from mmap import mmap
+import os
+import subprocess
 from array import array
+from collections.abc import Iterable
+from enum import IntEnum, unique  # Note: IntFlag is available for bit-mapped codes
 from importlib.util import find_spec
-from enum import IntEnum, IntFlag, unique
+from mmap import mmap
 
 # Find C function and set up arg and return types
-lib = ctypes.CDLL(find_spec("spin_console._copy_words").origin)
+spec = find_spec("spin_console._copy_words")
+if spec is None:
+    raise ImportError("compiled copy_words library not found")
+
+lib = ctypes.CDLL(spec.origin)
 lib.copy_words.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t]
 lib.copy_words.restype = None
 
@@ -38,13 +44,16 @@ class FPGA:
     Class representation of the FPGA gateware. Handles all CPU-FPGA communications.
     """
 
-    def __init__(self, path="/dev/mem"):
+    def __init__(self, path: str = "/dev/mem", debug: bool = False):
         """
         Parameters
         ----------
         path: str, default: "/dev/mem"
             Path to the memory interface. Allows for redirecting communications to a file for debugging.
             Don't override during normal operation, the FPGA is mapped to a region of /dev/mem.
+        debug: bool, default: False
+            Whether to enable debug mode. Causes some hardware-specific functions to return dummy values if
+            the hardware is unavailable.
         """
 
         # Get a file descriptor for the memory map and wrap it for opening
@@ -54,17 +63,66 @@ class FPGA:
         # Map _mem to uint32 words.
         self._regs = memoryview(self._mem).cast("I")
 
-    def _read(self, reg):
-        """Read a value from the register at the given byte offset."""
+        # Save the debug state
+        self._debug = debug
+
+    def _check_addr(self, offset: int, n: int = 1) -> None:
+        """
+        Raise ValueError unless n words at this byte offset are aligned and mapped.
+
+        Parameters
+        ----------
+        offset: int
+            The offset to be checked.
+        n: int, default: 1
+            The number of words to check for.
+        """
+        if offset % 4 or offset < 0 or n < 1 or offset + 4 * n > SIZE:
+            raise ValueError(
+                f"no {n} aligned words at {offset:#x} in the mapped window"
+            )
+
+    def read(self, reg: int) -> int:
+        """
+        Read a value from the register at the given byte offset.
+
+        Parameters
+        ----------
+        reg: int
+            Register address. Must be on a word boundary (divisible by 4).
+
+        Returns
+        -------
+        value: int
+            Value read from the address.
+        """
+        self._check_addr(reg, 1)
         return self._regs[reg // 4]
 
-    def _write(self, reg, value, readback=False):
-        """Write a value to the register at the given byte offset."""
+    def write(self, reg: int, value: int, readback: bool = False):
+        """
+        Write a value to the register at the given byte offset.
+
+        Parameters
+        ----------
+        reg: int
+            Register address. Must be on a word boundary (divisible by 4).
+        value: int
+            Value to write to the register.
+        readback: bool, default: False
+            Whether to check the write by reading back the value.
+
+        Returns
+        -------
+        value: int
+            Readback value if enabled, an echo of the input if not.
+        """
+        self._check_addr(reg, 1)
         self._regs[reg // 4] = value
         # Return readback or input value
-        return self._read(reg) if readback else value
+        return self.read(reg) if readback else value
 
-    def _read_arr(self, offset, n):
+    def read_arr(self, offset: int, n: int) -> array[int]:
         """
         Read a number of words starting from the given offset.
 
@@ -77,17 +135,19 @@ class FPGA:
 
         Returns
         -------
-        words: array[uint32]
+        words: array[int]
             Results of the read, as an array of words.
 
         """
-
+        self._check_addr(offset, n)
         fpga = (ctypes.c_uint32 * n).from_buffer(self._regs, offset)
         words = array("I", bytes(4 * n))
         lib.copy_words(words.buffer_info()[0], ctypes.addressof(fpga), n)
         return words
 
-    def _write_arr(self, offset, words, readback=False):
+    def write_arr(
+        self, offset: int, words: Iterable[int], readback: bool = False
+    ) -> array[int]:
         """
         Write an array of words starting from the given offset.
 
@@ -95,24 +155,26 @@ class FPGA:
         ----------
         offset: int
             Starting register offset in bytes.
-        words: array-like
-            List of uint32 words to write. Should be array[uint32], but will convert lists too.
+        words: Iterable[int]
+            List of uint32 words to write.
+            Should ideally be array[int], but will convert any iterable.
         readback: bool, default: False
             Wheter to read back values after writing them.
 
         Returns
         -------
-        words: array[uint32]
+        words: array[int]
             Results of the readback if enabled, an echo of `words` otherwise.
         """
-
-        words = array("I", words)
-        fpga = (ctypes.c_uint32 * len(words)).from_buffer(self._regs, offset)
-        lib.copy_words(ctypes.addressof(fpga), words.buffer_info()[0], len(words))
+        data = array("I", words)
+        n = len(data)
+        self._check_addr(offset, n)
+        fpga = (ctypes.c_uint32 * n).from_buffer(self._regs, offset)
+        lib.copy_words(ctypes.addressof(fpga), data.buffer_info()[0], n)
         # Return readback or input value
-        return self._read_arr(offset, len(words)) if readback else words
+        return self.read_arr(offset, n) if readback else data
 
-    def get_dna(self):
+    def get_dna(self) -> int:
         """
         Returns
         -------
@@ -120,7 +182,7 @@ class FPGA:
             Device DNA as an int.
         """
 
-        lo = self._read(REG.DNA_LO)
-        hi = self._read(REG.DNA_HI) & 0x1FFFFFF
+        lo = self.read(REG.DNA_LO)
+        hi = self.read(REG.DNA_HI) & 0x1FFFFFF
         dna = (hi << 32) + lo
         return dna

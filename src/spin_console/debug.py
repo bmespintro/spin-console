@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Body, HTTPException, Query, Request, Path
+from fastapi import APIRouter, Body, HTTPException, Path, Query, Request
 from pydantic import BeforeValidator, Field
 
 
