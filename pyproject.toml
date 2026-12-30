@@ -35,11 +35,19 @@ dependencies = [
 	"pydantic>=2.9"
 ]
 
+[dependency-groups]
+docs = [
+	"sphinx>=9",
+	"myst-parser",
+	"pydata-sphinx-theme"
+]
+
 [project.scripts]
 spin-console = "spin_console.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/bmespintro/spin-console"
+Documentation = "https://bmespintro.github.io/spin-console/"
 Issues = "https://github.com/bmespintro/spin-console/issues"
 
 [tool.setuptools_scm]
