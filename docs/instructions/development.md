@@ -1,10 +1,13 @@
 # Development
 
-You need [uv](https://docs.astral.sh/uv/) and a C compiler. With Nix, `nix develop` opens a shell that has both, as well as Python 3.12 and ruff.
+You need [uv](https://docs.astral.sh/uv/) and a C compiler.
+If you use [Nix](https://nixos.org/), a flake is included that sets everything up, including GCC and Python 3.12 (matching the version shipped with the Red Pitaya OS 3.0 image).
+To activate it, run `nix develop`, or if you also have [direnv](https://direnv.net/) set up, run `direnv allow` in the project directory to make it load the toolchain from the flake every time you enter the directory.
+
 
 ## Run the driver without a board
 
-The driver accesses the FPGA through `/dev/mem`. The option `--mem` replaces it with a normal file, so that you can try out the API on any Linux computer. The file has to be a bit larger than 1 GiB, because the registers start at address `0x4000_0000`, but it takes up almost no space on the disk:
+The driver accesses the FPGA through `/dev/mem`. The option `--mem` replaces it with a normal file, so that you can try out the API on any Linux computer. The file has to be a bit larger than 1 GiB, because the registers start at address `0x4000_0000`, but it can be sparse so that it takes up almost no space on the disk:
 
 ```bash
 truncate -s 1049088K /tmp/fake-mem

@@ -4,7 +4,7 @@ This page shows how to start the driver on a board and send it a first request. 
 
 ## Start the driver
 
-Log in to the board as root:
+Log in to the board as root (the default password is `root`):
 
 ```bash
 ssh root@rp-xxxxxx.local
@@ -45,5 +45,5 @@ You can also open `http://rp-xxxxxx.local:8000/docs` in a browser. This page lis
 ## Next steps
 
 - [Load our gateware](gateware.md) into the FPGA.
-- `uv run --locked spin-console --help` lists all options. With `--debug`, for example, you can read and write single registers through the API.
+- `uv run --locked spin-console --help` lists all options. With `--debug`, for example, you can read and write FPGA registers through the API.
 - To update the driver, stop it, run `git pull` and start it again.
