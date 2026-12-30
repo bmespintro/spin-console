@@ -79,11 +79,14 @@ def fpga_state(statefile: Path = STATE) -> str:
     return statefile.read_text().strip()
 
 
-def download_bitstreams(url: str, fname=None, mode: int = 1):
+def download_bitstreams(
+    url: str,
+    dir: Path = BITSTREAM_DIR,
+    fname=None,
+    update: bool = False,
+    force: bool = False,
+):
     # TODO: implement
-
-    # mode: 0: do nothing, 1: download if missing, 2: update, 3: force download
-    # Idea: maybe make this an ENUM? also, the NOOP might be better handled elsewhere
 
     # Check if the bitstreams exist already (skip if force or update)
     # Idea: check all or just selected?
@@ -97,3 +100,13 @@ def download_bitstreams(url: str, fname=None, mode: int = 1):
     # Install files into BITSREAM_DIR
 
     return None
+
+
+def prepare_bitsream(
+    custom_path: (Path | None) = None,
+    custom_dir: (Path | None) = None,
+    dl_update=False,
+    dl_force=False,
+    dl_all=False,
+):
+    return 0
