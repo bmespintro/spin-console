@@ -32,21 +32,21 @@ def read_registers(
 ):
     """Read `count` 32-bit words, starting at a byte offset."""
     try:
-        words = request.app.state.fpga._read_arr(offset, count)
+        words = request.app.state.fpga.read_arr(offset, count)
     except ValueError as err:  # the block runs past the mapped window
         raise HTTPException(422, str(err)) from err
     return {"offset": f"{offset:#x}", "words": [f"{word:#010x}" for word in words]}
 
 
 @router.put("/registers")
-def write_memory(
+def write_registers(
     request: Request,
     offset: Offset,
     words: Annotated[list[Word], Body(embed=True, min_length=1)],
 ):
     """Write 32-bit words, starting at a byte offset."""
     try:
-        request.app.state.fpga._write_arr(offset, words)
+        request.app.state.fpga.write_arr(offset, words)
     except ValueError as err:
         raise HTTPException(422, str(err)) from err
     return {"offset": f"{offset:#x}", "count": len(words)}
@@ -56,7 +56,7 @@ def write_memory(
 def read_word(request: Request, offset: PathOffset):
     """Read one 32-bit word at a byte offset."""
     try:
-        word = request.app.state.fpga._read(offset)
+        word = request.app.state.fpga.read(offset)
     except ValueError as err:  # outside the mapped window
         raise HTTPException(422, str(err)) from err
     return {"offset": f"{offset:#x}", "value": f"{word:#010x}"}
@@ -70,7 +70,7 @@ def write_word(
 ):
     """Write one 32-bit word at a byte offset."""
     try:
-        request.app.state.fpga._write(offset, value)
+        request.app.state.fpga.write(offset, value)
     except ValueError as err:
         raise HTTPException(422, str(err)) from err
     return {"offset": f"{offset:#x}", "value": f"{value:#010x}"}
