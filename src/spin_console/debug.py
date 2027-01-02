@@ -1,7 +1,9 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Body, HTTPException, Path, Query, Request
-from pydantic import BeforeValidator, Field
+
+from spin_console.fpga import WordOffset
+from spin_console.inttypes import U32, Hex
 
 
 def parse_int(value):
@@ -9,16 +11,13 @@ def parse_int(value):
     return int(value, 0) if isinstance(value, str) else value
 
 
-# The schema type tells /docs that text such as 0x1F is allowed too
-HexInt = Annotated[int, BeforeValidator(parse_int, json_schema_input_type=int | str)]
+# Address data types
+type Offset = Annotated[WordOffset, Hex, Query(description="In bytes")]
+type PathOffset = Annotated[WordOffset, Hex, Path(description="In bytes")]
 
-# Check offsets for correcntess
-Offset = Annotated[HexInt, Query(ge=0, multiple_of=4, description="In bytes")]
-PathOffset = Annotated[HexInt, Path(ge=0, multiple_of=4, description="In bytes")]
-
-# Enforce word data range
-Word = Annotated[HexInt, Field(ge=0, lt=2**32)]
-QueryWord = Annotated[HexInt, Query(ge=0, lt=2**32)]
+# Word data types
+type Word = Annotated[U32, Hex]
+type QueryWord = Annotated[U32, Hex, Query()]
 
 # Alternative API router, added if the debug flag is set.
 router = APIRouter(prefix="/debug", tags=["debug"])
